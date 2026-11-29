@@ -17,14 +17,14 @@ from typing import Any
 
 from pragmatiq.core.config import load_yaml as _load_yaml
 from pragmatiq.core.env import resolve_device as _resolve_device
-from pragmatiq.core.errors import ConfigError, DataContractError
+from pragmatiq.core.errors import ConfigError, DataContractError, MissingExtraError
 from pragmatiq.core.progress import progress
 from pragmatiq.storage.staging import staging as _staging
 
 __all__ = [
     "synthesize", "tokenize", "pretrain", "pretrain_plan", "finetune", "embed", "probe",
     "uplift", "export", "benchmark", "gnn", "validate", "quickstart", "runs_list",
-    "runs_compare", "calibrate", "info",
+    "runs_compare", "calibrate", "info", "ingest_discover", "ingest",
 ]
 
 
@@ -194,6 +194,95 @@ def synthesize(
         base.update(overrides)
         cfg = WorldConfig.from_dict(base)
         return generate(cfg, out, n_workers=n_workers, write_report=write_report)
+
+
+def _intake_api() -> Any:
+    """Import :mod:`pragmatiq.data.intake.api`, or say which extra is missing."""
+    try:
+        import polars  # noqa: F401
+        import yaml  # noqa: F401
+    except ImportError as exc:
+        raise MissingExtraError.for_extra("intake", exc.name or "polars") from exc
+    from pragmatiq.data.intake import api as intake_api
+
+    return intake_api
+
+
+def ingest_discover(
+    source: str | Path,
+    out: str | Path = "mapping.yaml",
+    client: str = "",
+) -> dict[str, Any]:
+    """Scan a folder of raw client tables and draft an intake mapping.
+
+    The real-data counterpart of :func:`synthesize`: :func:`ingest` converts a
+    client's own tables into the same ``events.parquet`` / ``profiles.parquet``
+    contract. This first step writes a draft ``mapping.yaml`` (customer master,
+    event tables, their time/key columns and source names) for human review.
+
+    Args:
+        source: folder holding one sub-folder (or file) of parquet per table.
+        out: where to write the draft mapping YAML.
+        client: client name recorded in the mapping.
+
+    Returns:
+        ``{"mapping": str, "tables": list[str]}`` — the written path and the
+        tables the draft covers.
+    """
+    intake = _intake_api()
+    res = intake.discover(str(source), out=out, client=client)
+    return {"mapping": str(res["written"]), "tables": sorted(res["mapping"].tables)}
+
+
+def ingest(
+    source: str | Path,
+    mapping: str | Path,
+    out: str | Path = "data/raw",
+    check: bool = True,
+    device: str = "auto",
+    now: str | None = None,
+    work_dir: str | Path | None = None,
+) -> dict[str, Any]:
+    """Convert raw client tables into ``events.parquet`` + ``profiles.parquet``.
+
+    Uses a mapping drafted by :func:`ingest_discover` (and reviewed). The output
+    satisfies :mod:`pragmatiq.core.schema`, so it feeds straight into
+    :func:`validate` and :func:`tokenize`. No label or transfer tables are
+    produced; supply those yourself for probe/finetune/gnn.
+
+    Args:
+        source: folder of raw client tables.
+        mapping: reviewed intake mapping YAML.
+        out: output directory for the two parquet files.
+        check: run the mapping gate + readiness score first and stop on RED;
+            ``False`` transforms straight away.
+        device: ``auto`` | ``cpu`` | ``cuda`` (GPU needs cudf-polars).
+        now: fixed clock (ISO date) for a reproducible run; events after it are
+            dropped and profiles without ``as_of`` are stamped with it.
+        work_dir: where staged partitions go (default ``<out>/_work``).
+
+    Returns:
+        ``{"out", "events_written", "profiles_written", "customers", "seconds",
+        "readiness"}``; ``readiness`` is ``None`` when ``check`` is ``False``.
+    """
+    intake = _intake_api()
+    if check:
+        res = intake.pipeline(str(source), mapping, out, device=device, now=now,
+                              work_dir=work_dir)
+        stats, readiness = res["stats"], res["readiness"]
+        score: dict[str, Any] | None = {"score": readiness.score, "band": readiness.band}
+    else:
+        stats = intake.run(str(source), mapping, out, device=device, now=now,
+                           skip_check=True, work_dir=work_dir)
+        score = None
+    return {
+        "out": str(out),
+        "events_written": stats.events_written,
+        "profiles_written": stats.profiles_written,
+        "customers": stats.customers,
+        "seconds": round(stats.seconds, 1),
+        "readiness": score,
+    }
 
 
 def tokenize(

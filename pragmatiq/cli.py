@@ -21,6 +21,10 @@ app = typer.Typer(name="pragmatiq", help="pragmatiq: behavioral foundation model
 synth_app = typer.Typer(help="Synthetic data generation.", no_args_is_help=True)
 app.add_typer(synth_app, name="synth")
 
+ingest_app = typer.Typer(help="Convert raw client tables into events/profiles parquet.",
+                         no_args_is_help=True)
+app.add_typer(ingest_app, name="ingest")
+
 
 def _version_callback(value: bool) -> None:
     if value:
@@ -60,6 +64,36 @@ def synth_generate(
     manifest = api.synthesize(config=config, out=out, n_users=n_users, seed=seed,
                               n_workers=n_workers, write_report=report)
     typer.echo(json.dumps(manifest, indent=2))
+
+
+@ingest_app.command("discover")
+def ingest_discover_cmd(
+    source: str = typer.Argument(..., help="Folder of raw client tables."),
+    out: str = typer.Option("mapping.yaml", help="Where to write the draft mapping."),
+    client: str = typer.Option("", help="Client name recorded in the mapping."),
+) -> None:
+    """Scan raw tables and draft a mapping.yaml to review before `ingest run`."""
+    from pragmatiq import api
+
+    typer.echo(json.dumps(api.ingest_discover(source, out=out, client=client), indent=2))
+
+
+@ingest_app.command("run")
+def ingest_run_cmd(
+    source: str = typer.Argument(..., help="Folder of raw client tables."),
+    mapping: str = typer.Option(..., help="Reviewed mapping YAML from `ingest discover`."),
+    out: str = typer.Option("data/raw", help="Output directory (events/profiles parquet)."),
+    check: bool = typer.Option(True, "--check/--no-check",
+                               help="Score readiness first and stop on RED."),
+    device: str = typer.Option("auto", help="auto | cpu | cuda."),
+    now: str | None = typer.Option(None, help="Fixed clock, e.g. 2028-10-13, for reproducibility."),
+    work_dir: str | None = typer.Option(None, help="Staging folder (default <out>/_work)."),
+) -> None:
+    """Convert raw tables into events.parquet + profiles.parquet."""
+    from pragmatiq import api
+
+    typer.echo(json.dumps(api.ingest(source, mapping, out=out, check=check, device=device,
+                                      now=now, work_dir=work_dir), indent=2))
 
 
 @app.command("tokenize")

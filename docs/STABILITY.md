@@ -368,6 +368,8 @@ and `--version` (prints the package version and exits).
 |---|---|
 | `runs list` | `runs_root` |
 | `runs compare` | `names`, `runs_root` |
+| `ingest discover` | `source`, `out`, `client` |
+| `ingest run` | `source`, `mapping`, `out`, `check`, `device`, `now`, `work_dir` |
 
 ---
 

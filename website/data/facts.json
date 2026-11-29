@@ -84,6 +84,16 @@
       "name": "info",
       "signature": "info() -> 'dict[str, Any]'",
       "summary": "Describe this installation: versions, devices, kernels, extras and env vars."
+    },
+    {
+      "name": "ingest_discover",
+      "signature": "ingest_discover(source: 'str | Path', out: 'str | Path' = 'mapping.yaml', client: 'str' = '') -> 'dict[str, Any]'",
+      "summary": "Scan a folder of raw client tables and draft an intake mapping."
+    },
+    {
+      "name": "ingest",
+      "signature": "ingest(source: 'str | Path', mapping: 'str | Path', out: 'str | Path' = 'data/raw', check: 'bool' = True, device: 'str' = 'auto', now: 'str | None' = None, work_dir: 'str | Path | None' = None) -> 'dict[str, Any]'",
+      "summary": "Convert raw client tables into ``events.parquet`` + ``profiles.parquet``."
     }
   ],
   "gates": [
