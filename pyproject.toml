@@ -98,7 +98,15 @@ target-version = "py311"
 select = ["E", "F", "W", "I", "UP", "B"]
 ignore = ["E501", "B008", "B905"]
 
+[tool.ruff.lint.per-file-ignores]
+# ported from Data_intake: printf-style formatting kept as-is
+"pragmatiq/data/intake/*" = ["UP031"]
+
 [tool.mypy]
+[[tool.mypy.overrides]]
+# ported from Data_intake; type cleanup is a follow-up
+module = "pragmatiq.data.intake.*"
+ignore_errors = true
 python_version = "3.11"
 ignore_missing_imports = true
 no_implicit_optional = true

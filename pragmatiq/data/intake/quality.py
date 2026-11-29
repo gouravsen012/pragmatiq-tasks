@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import polars as pl
@@ -487,7 +487,7 @@ def score(mapping: Mapping, source_dir: str | Path, engine: Engine | None = None
     ``room`` is how much RAM the checks may plan around, in bytes.
     """
     source_dir = Path(source_dir)
-    now = now or datetime.now(timezone.utc).replace(tzinfo=None)
+    now = now or datetime.now(UTC).replace(tzinfo=None)
     profiles = profiles or profile_source(mapping, source_dir, engine, room=room)
 
     checks = [
@@ -529,7 +529,7 @@ def write_report(readiness: Readiness, profiles: dict[str, TableProfile],
     out_dir.mkdir(parents=True, exist_ok=True)
     doc = {
         "client": mapping.client,
-        "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated": datetime.now(UTC).isoformat(timespec="seconds"),
         "readiness": {
             "score": readiness.score,
             "band": readiness.band,

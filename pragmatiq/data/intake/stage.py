@@ -30,8 +30,7 @@ import polars as pl
 import pyarrow as pa
 import pyarrow.ipc as ipc
 
-from .customers import Customers, dimension_frame, in_slice, key_expr, lookup_slices, \
-    parent_lookup
+from .customers import Customers, dimension_frame, in_slice, key_expr, lookup_slices, parent_lookup
 from .mapping import Mapping, MappingError, TableMap
 from .resources import Budget, PeakMemory, process_rss
 from .shapes import MAX_ROWS_PER_TABLE, UID_SHIFT, entity_expr, time_expr, value_expr

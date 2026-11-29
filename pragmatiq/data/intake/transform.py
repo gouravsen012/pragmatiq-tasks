@@ -24,7 +24,7 @@ import json
 import shutil
 import time
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -37,8 +37,7 @@ from .mapping import Mapping, MappingError
 from .report import FieldTally, build_report, write_report
 from .resources import GIB, Budget, disk_free, make_budget, measure, raise_open_file_limit
 from .shapes import MARKER_KEY, field_columns, output_keys
-from .stage import (TablePlan, TableStage, load_table, move_into_place, partitions_for,
-                    stage_into)
+from .stage import TablePlan, TableStage, load_table, move_into_place, partitions_for, stage_into
 from .tables import TableFiles, open_table
 
 # bump when the staged format changes, so an old work folder is never reused
@@ -290,10 +289,10 @@ def run(mapping: Mapping, source_dir: str | Path, out_dir: str | Path,
     previous = _open_work(work, resume)
     if previous is not None and now is None:
         now = datetime.fromisoformat(previous["now"])
-    now = now or datetime.now(timezone.utc).replace(tzinfo=None)
+    now = now or datetime.now(UTC).replace(tzinfo=None)
     # everything in the data is naive UTC, so the clock must be too
     if now.tzinfo is not None:
-        now = now.astimezone(timezone.utc).replace(tzinfo=None)
+        now = now.astimezone(UTC).replace(tzinfo=None)
     print_fp = fingerprint(mapping, tables, now)
     if previous is not None and previous.get("fingerprint") != print_fp:
         print("  the data, mapping or clock changed since the saved run; starting fresh")

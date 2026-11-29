@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -239,7 +239,7 @@ def write_report(rep: OutputReport, out_dir: str | Path) -> Path:
     """Persist the reconciliation next to the files it describes."""
     out_dir = Path(out_dir)
     doc = {
-        "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "generated": datetime.now(UTC).isoformat(timespec="seconds"),
         "rows_in": rep.rows_in,
         "events_out": rep.events_out,
         "customers": rep.customers,

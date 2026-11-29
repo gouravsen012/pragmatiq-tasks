@@ -26,8 +26,15 @@ from .customers import Customers
 from .engine import Engine, GpuOutOfMemory, collect_where, probe_steps
 from .report import FieldTally
 from .resources import Budget, PeakMemory, process_rss
-from .shapes import UID_SHIFT, changes_only, master_attributes, master_latest, \
-    master_lifelong, melt_table, sort_events
+from .shapes import (
+    UID_SHIFT,
+    changes_only,
+    master_attributes,
+    master_latest,
+    master_lifelong,
+    melt_table,
+    sort_events,
+)
 from .stage import GROWTH, TablePlan, first_code, read_partition
 
 # the contract, imported from pragmatiq when it is installed so the two can

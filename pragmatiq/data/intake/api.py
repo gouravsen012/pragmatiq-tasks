@@ -9,17 +9,20 @@ from __future__ import annotations
 
 import logging
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from . import discover as _discover
-from . import quality, report as _report, validate as _validate
+from . import quality
+from . import report as _report
+from . import validate as _validate
 from .connect import Source, is_remote, load_sources, resolve, staged, staged_out
 from .engine import Engine, print_engine, resolve_engine, self_test
 from .mapping import load_mapping, write_mapping
 from .resources import GIB, Budget, disk_free, make_budget, measure, print_machine
-from .transform import Stats, run as _run_transform
+from .transform import Stats
+from .transform import run as _run_transform
 
 log = logging.getLogger(__name__)
 
@@ -33,9 +36,9 @@ def _now(fixed: str | None) -> datetime:
     if fixed:
         clock = datetime.fromisoformat(fixed)
         if clock.tzinfo is not None:
-            clock = clock.astimezone(timezone.utc).replace(tzinfo=None)
+            clock = clock.astimezone(UTC).replace(tzinfo=None)
         return clock
-    return datetime.now(timezone.utc).replace(tzinfo=None)
+    return datetime.now(UTC).replace(tzinfo=None)
 
 
 def _setup(device: str, memory_fraction: float | None,
