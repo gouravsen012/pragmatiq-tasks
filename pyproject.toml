@@ -103,15 +103,16 @@ ignore = ["E501", "B008", "B905"]
 "pragmatiq/data/intake/*" = ["UP031"]
 
 [tool.mypy]
-[[tool.mypy.overrides]]
-# ported from Data_intake; type cleanup is a follow-up
-module = "pragmatiq.data.intake.*"
-ignore_errors = true
 python_version = "3.11"
 ignore_missing_imports = true
 no_implicit_optional = true
 warn_unused_ignores = false
 disallow_untyped_defs = false
+
+[[tool.mypy.overrides]]
+# ported from Data_intake; type cleanup is a follow-up
+module = "pragmatiq.data.intake.*"
+ignore_errors = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
