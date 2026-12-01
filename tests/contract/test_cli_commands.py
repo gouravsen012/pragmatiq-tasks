@@ -80,6 +80,8 @@ GOLDEN_COMMAND_PATHS: frozenset[str] = frozenset({
     "synth calibrate",
     "runs list",
     "runs compare",
+    "ingest discover",
+    "ingest run",
 })
 
 GOLDEN_COMMAND_PARAMS: dict[str, list[str]] = {
@@ -101,6 +103,8 @@ GOLDEN_COMMAND_PARAMS: dict[str, list[str]] = {
     "synth calibrate": ["stats", "config", "out"],
     "runs list": ["runs_root"],
     "runs compare": ["names", "runs_root"],
+    "ingest discover": ["source", "out", "client"],
+    "ingest run": ["source", "mapping", "out", "check", "device", "now", "work_dir"],
 }
 
 

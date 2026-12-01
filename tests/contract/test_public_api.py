@@ -80,6 +80,8 @@ GOLDEN_FUNCTION_NAMES = frozenset({
     "runs_list",
     "runs_compare",
     "calibrate",
+    "ingest_discover",
+    "ingest",
 })
 
 
@@ -134,6 +136,8 @@ GOLDEN_REQUIRED_PARAMS: dict[str, list[str]] = {
     "calibrate": ["stats"],
     "pretrain_plan": ["shard_dir"],  # 1.1.0
     "info": [],  # 1.1.0
+    "ingest_discover": ["source"],
+    "ingest": ["source", "mapping"],
 }
 
 # Pinned optional-parameter names (order-sensitive list; excludes **overrides)
@@ -155,6 +159,8 @@ GOLDEN_OPTIONAL_PARAMS: dict[str, list[str]] = {
     "calibrate": ["config", "out"],
     "pretrain_plan": ["model_size", "config", "run_name", "runs_root", "resume"],  # 1.1.0
     "info": [],  # 1.1.0
+    "ingest_discover": ["out", "client"],
+    "ingest": ["out", "check", "device", "now", "work_dir"],
 }
 
 # Pinned default values for optional parameters
@@ -187,6 +193,9 @@ GOLDEN_DEFAULTS: dict[str, dict[str, Any]] = {
     "pretrain_plan": {"model_size": "small", "config": None, "run_name": "plan",
                       "runs_root": "runs", "resume": None},
     "info": {},
+    "ingest_discover": {"out": "mapping.yaml", "client": ""},
+    "ingest": {"out": "data/raw", "check": True, "device": "auto", "now": None,
+               "work_dir": None},
 }
 
 

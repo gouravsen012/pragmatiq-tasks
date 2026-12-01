@@ -56,3 +56,7 @@ docs/SPEC.md
 # agent working scratch (never commit)
 .superpowers/
 docs/audit/AUDIT-VERDICT-*.md
+
+# local data / outputs (never commit)
+/work/
+commands.txt
